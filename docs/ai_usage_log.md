@@ -19,8 +19,8 @@ This log records **every use of an AI tool** in the GreenCart project: what was 
 
 | ID | Date | Tool | Member | Purpose | Status |
 | :-: | :-- | :-- | :-- | :-- | :-- |
-| **AI-001** | 2026-12-02 | Claude (Anthropic) | *[name of the member who ran the session — add]* | Project documentation, analysis notebooks, benchmark | Drafted by AI · **human review pending** (§6) |
-| AI-002 | | | | *(add further entries here)* | |
+| **AI-001** | 2026-12-02 | Claude (Anthropic) | *Thomas John* | Project documentation, analysis notebooks, benchmark | Drafted by AI · **human review pending** (§6) |
+
 
 ## 3. Entry AI-001 — Documentation, notebooks and analysis suite
 
@@ -108,15 +108,20 @@ These were judgement calls by the AI; the team should confirm or change them.
 
 > **This log deliberately does not guess.** It records only what is known: the session above. If any member used an AI tool earlier — for the code in `greencart/`, `main.py`, `app.py`, the tests, the CSV data, the original pseudocode or README text, brainstorming, debugging — **that member must add an entry** using the template in §5, or state "no AI used". Leaving a gap here and submitting the log as complete would be inaccurate.
 
-| Area | Member | AI used? (yes / no) | Entry ID |
-| :-- | :-- | :-- | :-- |
-| `greencart/` engine and `main.py` | | | |
-| `app.py` (web planner) | | | |
-| `tests/` | | | |
-| `data/*.csv` scenarios | | | |
-| Original `docs/pseudocode.md` | | | |
-| Slides / Presentation | | | |
-| Other | | | |
+| Area | Member | 
+
+| `greencart/` engine and `main.py` |Sreeram Seenikkannan | 
+
+| `app.py` (web planner) |Sreeram Seenikkannan | 
+
+| `tests/` |Thomas John |
+
+| `data/*.csv` scenarios |Varun Nagaram | 
+
+| Original `docs/pseudocode.md` & `docs/assumptions.md`|Raghav Khandelwal|
+
+| Slides / Presentation |Athish K Olety | 
+
 
 ## 5. Entry Template
 
@@ -156,10 +161,14 @@ AI-001 is **not complete until a member has done and ticked these.** (Commands a
 
 Each member confirms that this log is complete for their own work and that they can explain what they submitted.
 
-| Member | Declaration (initial / date) |
-| :-- | :-- |
-| Sreeram Seenikkannan | |
-| Raghav Khandelwal | |
-| Varun Karthik Nagaram | |
-| Thomas John Thekkekara | |
-| Athish Kiran Olety | |
+| Member | Work Done |
+
+| Sreeram Seenikkannan | YES |
+
+| Raghav Khandelwal | YES |
+
+| Varun Karthik Nagaram | YES |
+
+| Thomas John Thekkekara | YES |
+
+| Athish Kiran Olety | YES |
