@@ -36,7 +36,7 @@ class TestGreenCart(unittest.TestCase):
 
     def test_edge_overstocked_items_skipped(self) -> None:
         items = [
-            Item("SKU99", "Salt 1kg", "Pantry", current_stock=50, daily_sales_rate=2,
+            Item("99", "Salt 1kg", "Pantry", current_stock=50, daily_sales_rate=2,
                  pack_size=10, pack_cost=200, unit_price=25, essential_weight=1.0)
         ]
         candidates = build_candidates(items, interval_days=3)
