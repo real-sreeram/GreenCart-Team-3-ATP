@@ -118,11 +118,10 @@ These were judgement calls by the AI; the team should confirm or change them.
 
 | `data/*.csv` scenarios |Varun Nagaram | 
 
-| Original `docs/pseudocode.md` |Sreeram Seenikkannan |
+| Original `docs/pseudocode.md` & `docs/assumptions.md`|Raghav Khandelwal|
 
 | Slides / Presentation |Athish K Olety | 
 
-| Other |Raghav Khandelwal | 
 
 ## 5. Entry Template
 
