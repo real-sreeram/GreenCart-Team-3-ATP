@@ -108,7 +108,7 @@ These were judgement calls by the AI; the team should confirm or change them.
 
 > **This log deliberately does not guess.** It records only what is known: the session above. If any member used an AI tool earlier — for the code in `greencart/`, `main.py`, `app.py`, the tests, the CSV data, the original pseudocode or README text, brainstorming, debugging — **that member must add an entry** using the template in §5, or state "no AI used". Leaving a gap here and submitting the log as complete would be inaccurate.
 
-| Area | Member | AI used? (yes / no) | 
+| Area | Member | 
 
 | `greencart/` engine and `main.py` |Sreeram Seenikkannan | 
 
@@ -165,7 +165,11 @@ Each member confirms that this log is complete for their own work and that they 
 | Member | Work Done |
 
 | Sreeram Seenikkannan | YES |
+
 | Raghav Khandelwal | YES |
+
 | Varun Karthik Nagaram | YES |
+
 | Thomas John Thekkekara | YES |
+
 | Athish Kiran Olety | YES |
