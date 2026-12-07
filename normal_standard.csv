@@ -1,7 +1,0 @@
-item_id,name,category,current_stock,daily_sales_rate,pack_size,pack_cost,unit_price,essential_weight
-1,Whole Milk 1L,Dairy,10,12,10,600,68,1.5
-2,Brown Bread,Bakery,5,8,10,450,55,1.5
-3,Basmati Rice 1kg,Grains,25,6,5,550,130,1.0
-4,Farm Eggs (6pk),Dairy,4,7,6,480,90,1.5
-5,Olive Oil 500ml,Pantry,2,2,4,1200,380,0.8
-6,Fresh Apples 1kg,Produce,18,5,10,900,140,1.0
