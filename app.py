@@ -16,19 +16,19 @@ PRESETS = {
         "label": "Weekday",
         "file": DATA_DIR / "normal_standard.csv",
         "days": 3,
-        "budget": 2000,
+        "budget": 15000,
     },
     "peak": {
         "label": "Weekend Peak",
         "file": DATA_DIR / "normal_peak.csv",
         "days": 3,
-        "budget": 1000,
+        "budget": 20000,
     },
     "tight": {
         "label": "Tight Budget",
         "file": DATA_DIR / "edge_tight_cap.csv",
         "days": 3,
-        "budget": 200,
+        "budget": 10000,
     },
 }
 
@@ -322,11 +322,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div>
       <div class="ctrl-head">
         <span>Per-Cycle Budget Cap</span>
-        <strong id="budgetVal">₹1,000</strong>
+        <strong id="budgetVal">₹20,000</strong>
       </div>
       <div class="ctrl-row">
-        <input type="range" id="budgetRange" min="0" max="5000" step="50" value="1000">
-        <input type="number" id="budgetNum" min="0" max="100000" step="50" value="1000">
+        <input type="range" id="budgetRange" min="0" max="25000" step="100" value="20000">
+        <input type="number" id="budgetNum" min="0" max="100000" step="100" value="20000">
       </div>
     </div>
     <div class="meta-box">
@@ -343,14 +343,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 <script>
 const PRESET_DEFAULTS = {
-  standard: { days: 3, budget: 2000 },
-  peak: { days: 3, budget: 1000 },
-  tight: { days: 3, budget: 200 },
+  standard: { days: 3, budget: 15000 },
+  peak: { days: 3, budget: 20000 },
+  tight: { days: 3, budget: 10000 },
 };
 
 const PALETTE = ["#18181b", "#c2410c", "#1d4ed8", "#0f766e", "#a16207", "#6d28d9", "#be123c", "#3f6212"];
 
-let state = { caseKey: "peak", days: 3, budget: 1000, csvText: null, csvName: null };
+let state = { caseKey: "peak", days: 3, budget: 20000, csvText: null, csvName: null };
 let timer = null;
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 
@@ -549,7 +549,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
     state.csvText = null;
     state.csvName = null;
     document.getElementById("csvFile").value = "";
-    document.getElementById("budgetRange").max = 5000;
+    document.getElementById("budgetRange").max = 25000;
     syncInputs();
     fetchPlan();
   });
@@ -614,7 +614,7 @@ class GreenCartHandler(BaseHTTPRequestHandler):
 
         case_key = payload.get("case", "peak")
         days = max(1, min(30, int(payload.get("days", 3))))
-        budget = max(0, min(100000, int(payload.get("budget", 1000))))
+        budget = max(0, min(100000, int(payload.get("budget", 20000))))
         csv_text = payload.get("csv_text")
 
         result = run_optimization(case_key, days, budget, csv_text)
