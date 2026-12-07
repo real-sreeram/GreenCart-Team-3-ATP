@@ -16,19 +16,19 @@ PRESETS = {
         "label": "Weekday",
         "file": DATA_DIR / "normal_standard.csv",
         "days": 3,
-        "budget": 15000,
+        "budget": 2000,
     },
     "peak": {
         "label": "Weekend Peak",
         "file": DATA_DIR / "normal_peak.csv",
         "days": 3,
-        "budget": 20000,
+        "budget": 1000,
     },
     "tight": {
         "label": "Tight Budget",
         "file": DATA_DIR / "edge_tight_cap.csv",
         "days": 3,
-        "budget": 10000,
+        "budget": 200,
     },
 }
 
@@ -244,7 +244,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
   .card h2 { margin: 0 0 3px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
   .card-sub { margin: 0; font-size: 12px; color: var(--muted); }
+  .card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .time-pill { font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--surface-muted); padding: 4px 9px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .export-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; transition: all 0.15s ease; }
+  .export-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
 
   /* KPI Row */
   .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
@@ -322,11 +325,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div>
       <div class="ctrl-head">
         <span>Per-Cycle Budget Cap</span>
-        <strong id="budgetVal">₹20,000</strong>
+        <strong id="budgetVal">₹1,000</strong>
       </div>
       <div class="ctrl-row">
-        <input type="range" id="budgetRange" min="0" max="25000" step="100" value="20000">
-        <input type="number" id="budgetNum" min="0" max="100000" step="100" value="20000">
+        <input type="range" id="budgetRange" min="0" max="20000" step="50" value="1000">
+        <input type="number" id="budgetNum" min="0" max="100000" step="50" value="1000">
       </div>
     </div>
     <div class="meta-box">
@@ -343,14 +346,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 <script>
 const PRESET_DEFAULTS = {
-  standard: { days: 3, budget: 15000 },
-  peak: { days: 3, budget: 20000 },
-  tight: { days: 3, budget: 10000 },
+  standard: { days: 3, budget: 2000, maxBudget: 15000 },
+  peak: { days: 3, budget: 1000, maxBudget: 20000 },
+  tight: { days: 3, budget: 200, maxBudget: 10000 },
 };
 
 const PALETTE = ["#18181b", "#c2410c", "#1d4ed8", "#0f766e", "#a16207", "#6d28d9", "#be123c", "#3f6212"];
 
-let state = { caseKey: "peak", days: 3, budget: 20000, csvText: null, csvName: null };
+let state = { caseKey: "peak", days: 3, budget: 1000, csvText: null, csvName: null };
+let lastData = null;
 let timer = null;
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 
@@ -364,6 +368,32 @@ function colorForId(id, colorMap) {
 function tierBadge(tier) {
   const cls = tier === "Essential" ? "t-ess" : (tier === "Discretionary" ? "t-dis" : "t-std");
   return `<span class="tier ${cls}">${tier}</span>`;
+}
+
+function downloadOrderCsv() {
+  if (!lastData || !lastData.dp || !lastData.dp.selected.length) return;
+  const plan = lastData.dp;
+  const header = ["Rank", "Item ID", "Item Name", "Packs", "Order Cost (INR)", "Priority Score"];
+  const rows = plan.selected.map((c) => [
+    c.rank,
+    c.id,
+    `"${String(c.name).replace(/"/g, '""')}"`,
+    c.packs,
+    c.cost,
+    c.value,
+  ]);
+  rows.push(["", "", "TOTAL", "", plan.total_cost, plan.total_value]);
+
+  const csvContent = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `greencart_order_${state.caseKey}_${state.budget}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function syncInputs() {
@@ -446,7 +476,7 @@ function renderKnapsackBar(plan, budget, colorMap) {
     </div>`;
 }
 
-function renderCard(plan, title, subtitle, budget, colorMap) {
+function renderCard(plan, title, subtitle, budget, colorMap, showExport = false) {
   const rows = plan.selected.length
     ? `<table><thead><tr><th>#</th><th>Item</th><th class="num">Packs</th><th class="num">Cost</th><th class="num">Priority Score</th></tr></thead><tbody>` +
       plan.selected.map((c) => {
@@ -456,11 +486,18 @@ function renderCard(plan, title, subtitle, budget, colorMap) {
       `</tbody></table>`
     : `<p class="empty">No supplier packs fit inside this budget cap. All items deferred.</p>`;
 
+  const exportBtn = showExport && plan.selected.length
+    ? `<button type="button" class="export-btn" onclick="downloadOrderCsv()">Download CSV ↓</button>`
+    : "";
+
   return `
     <div class="card">
       <div class="card-head">
         <div><h2>${title}</h2><p class="card-sub">${subtitle}</p></div>
-        <span class="time-pill">${plan.runtime_ms.toFixed(2)} ms</span>
+        <div class="card-actions">
+          ${exportBtn}
+          <span class="time-pill">${plan.runtime_ms.toFixed(2)} ms</span>
+        </div>
       </div>
       <div class="metrics">
         <div><span>Priority Score</span><strong>${fmt(plan.total_value)}<small>pts</small></strong></div>
@@ -476,6 +513,7 @@ function render(data) {
   const verdict = document.getElementById("verdict");
   const grid = document.getElementById("cardsGrid");
   const shelfWrap = document.getElementById("shelfWrap");
+  lastData = data;
 
   if (data.error) {
     verdict.className = "verdict warn";
@@ -504,9 +542,9 @@ function render(data) {
   const signCls = sign === ">" ? "cmp-sign win" : "cmp-sign";
 
   grid.innerHTML =
-    renderCard(data.dp, "Optimal Plan (Knapsack DP)", "Evaluates pack combinations to maximize priority score.", data.budget, colorMap) +
+    renderCard(data.dp, "Optimal Plan (Knapsack DP)", "Evaluates pack combinations to maximize priority score.", data.budget, colorMap, true) +
     `<div class="cmp-col"><div class="${signCls}" title="Optimal Plan (Knapsack DP) ${sign} Simple Plan (Greedy)">${sign}</div></div>` +
-    renderCard(data.greedy, "Simple Plan (Greedy)", "Picks highest score-per-rupee packs one by one.", data.budget, colorMap);
+    renderCard(data.greedy, "Simple Plan (Greedy)", "Picks highest score-per-rupee packs one by one.", data.budget, colorMap, false);
 
   const shelfRows = data.shelf.map((s) => {
     const daysText = s.days_left !== null ? `${s.days_left}d` : "—";
@@ -549,7 +587,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
     state.csvText = null;
     state.csvName = null;
     document.getElementById("csvFile").value = "";
-    document.getElementById("budgetRange").max = 25000;
+    document.getElementById("budgetRange").max = PRESET_DEFAULTS[k].maxBudget;
     syncInputs();
     fetchPlan();
   });
@@ -614,7 +652,7 @@ class GreenCartHandler(BaseHTTPRequestHandler):
 
         case_key = payload.get("case", "peak")
         days = max(1, min(30, int(payload.get("days", 3))))
-        budget = max(0, min(100000, int(payload.get("budget", 20000))))
+        budget = max(0, min(100000, int(payload.get("budget", 1000))))
         csv_text = payload.get("csv_text")
 
         result = run_optimization(case_key, days, budget, csv_text)
