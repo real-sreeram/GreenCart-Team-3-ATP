@@ -111,11 +111,17 @@ These were judgement calls by the AI; the team should confirm or change them.
 | Area | Member | AI used? (yes / no) | 
 
 | `greencart/` engine and `main.py` |Sreeram Seenikkannan | 
+
 | `app.py` (web planner) |Sreeram Seenikkannan | 
+
 | `tests/` |Thomas John |
+
 | `data/*.csv` scenarios |Varun Nagaram | 
+
 | Original `docs/pseudocode.md` |Sreeram Seenikkannan |
+
 | Slides / Presentation |Athish K Olety | 
+
 | Other |Raghav Khandelwal | 
 
 ## 5. Entry Template
@@ -156,10 +162,10 @@ AI-001 is **not complete until a member has done and ticked these.** (Commands a
 
 Each member confirms that this log is complete for their own work and that they can explain what they submitted.
 
-| Member | Declaration (initial / date) |
-| :-- | :-- |
-| Sreeram Seenikkannan | |
-| Raghav Khandelwal | |
-| Varun Karthik Nagaram | |
-| Thomas John Thekkekara | |
-| Athish Kiran Olety | |
+| Member | Work Done |
+
+| Sreeram Seenikkannan | YES |
+| Raghav Khandelwal | YES |
+| Varun Karthik Nagaram | YES |
+| Thomas John Thekkekara | YES |
+| Athish Kiran Olety | YES |
