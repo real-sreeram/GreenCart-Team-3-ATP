@@ -1,0 +1,101 @@
+ID,Item,Category,Unit,Price (INR)
+1,Sona Masoori rice,Grains & Flours,1 kg,60
+2,Wheat atta (loose),Grains & Flours,1 kg,45
+3,Maida,Grains & Flours,1 kg,45
+4,Rava / sooji,Grains & Flours,1 kg,55
+5,Ragi flour,Grains & Flours,1 kg,70
+6,Jowar,Grains & Flours,1 kg,55
+7,Bajra,Grains & Flours,1 kg,50
+8,Broken wheat (dalia),Grains & Flours,1 kg,60
+9,Oats (loose),Grains & Flours,500 g,60
+10,Toor dal,Pulses,1 kg,170
+11,Moong dal,Pulses,1 kg,120
+12,Chana dal,Pulses,1 kg,100
+13,Urad dal,Pulses,1 kg,130
+14,Masoor dal,Pulses,1 kg,90
+15,Rajma,Pulses,1 kg,140
+16,Dried green peas,Pulses,1 kg,90
+17,Turmeric powder,Spices,100 g,25
+18,Red chilli powder,Spices,100 g,40
+19,Coriander powder,Spices,100 g,25
+20,Cumin seeds,Spices,100 g,55
+21,Mustard seeds,Spices,100 g,12
+22,Black pepper,Spices,100 g,80
+23,Cardamom,Spices,50 g,150
+24,Cloves,Spices,50 g,90
+25,Cinnamon,Spices,50 g,30
+26,Fenugreek seeds,Spices,100 g,15
+27,Dry red chillies,Spices,100 g,30
+28,Tamarind,Spices,250 g,50
+29,Fennel seeds,Spices,100 g,25
+30,Garam masala (loose),Spices,100 g,60
+31,Sesame seeds,Spices,100 g,30
+32,Asafoetida (hing),Spices,25 g,40
+33,Bay leaf,Spices,50 g,20
+34,Star anise,Spices,50 g,60
+35,Groundnut oil (loose),Oils & Staples,1 L,180
+36,Sunflower oil (loose),Oils & Staples,1 L,130
+37,Coconut oil (loose),Oils & Staples,1 L,220
+38,Sesame oil (loose),Oils & Staples,1 L,350
+39,Ghee (loose),Oils & Staples,500 g,330
+40,Sugar,Oils & Staples,1 kg,46
+41,Jaggery,Oils & Staples,1 kg,70
+42,Iodised salt (loose),Oils & Staples,1 kg,20
+43,Sabudana,Oils & Staples,500 g,50
+44,Onion,Vegetables,1 kg,35
+45,Potato,Vegetables,1 kg,30
+46,Tomato,Vegetables,1 kg,30
+47,Green chilli,Vegetables,100 g,10
+48,Ginger,Vegetables,100 g,15
+49,Garlic,Vegetables,100 g,20
+50,Carrot,Vegetables,1 kg,50
+51,Cabbage,Vegetables,1 kg,30
+52,Cauliflower,Vegetables,1 kg,50
+53,Brinjal,Vegetables,1 kg,40
+54,Ladies finger,Vegetables,1 kg,60
+55,Capsicum,Vegetables,1 kg,70
+56,Cucumber,Vegetables,1 kg,35
+57,French beans,Vegetables,1 kg,70
+58,Beetroot,Vegetables,1 kg,45
+59,Radish,Vegetables,1 kg,30
+60,Bottle gourd,Vegetables,1 kg,30
+61,Ridge gourd,Vegetables,1 kg,50
+62,Pumpkin,Vegetables,1 kg,30
+63,Spinach,Vegetables,1 bunch,15
+64,Coriander leaves,Vegetables,1 bunch,10
+65,Curry leaves,Vegetables,1 bunch,10
+66,Drumstick,Vegetables,1 kg,80
+67,Lemon,Vegetables,4 pcs,20
+68,Green peas,Vegetables,1 kg,100
+69,Sweet potato,Vegetables,1 kg,50
+70,Broccoli,Vegetables,500 g,100
+71,Spring onion,Vegetables,1 bunch,20
+72,Banana,Fruits,1 dozen,50
+73,Apple,Fruits,1 kg,160
+74,Orange,Fruits,1 kg,80
+75,Grapes,Fruits,1 kg,90
+76,Papaya,Fruits,1 kg,40
+77,Watermelon,Fruits,1 kg,20
+78,Pomegranate,Fruits,1 kg,150
+79,Guava,Fruits,1 kg,60
+80,Pineapple,Fruits,1 pc,60
+81,Coconut,Fruits,1 pc,35
+82,Mosambi,Fruits,1 kg,70
+83,Milk (loose),"Dairy, Eggs & Meat",1 L,56
+84,Curd,"Dairy, Eggs & Meat",500 g,35
+85,Paneer (loose),"Dairy, Eggs & Meat",250 g,100
+86,Eggs,"Dairy, Eggs & Meat",1 dozen,84
+87,Chicken (dressed),"Dairy, Eggs & Meat",1 kg,220
+88,Mutton,"Dairy, Eggs & Meat",1 kg,750
+89,Rohu fish,"Dairy, Eggs & Meat",1 kg,250
+90,Cashew,Dry Fruits & Snacks,250 g,250
+91,Almonds,Dry Fruits & Snacks,250 g,250
+92,Raisins,Dry Fruits & Snacks,250 g,90
+93,Peanuts,Dry Fruits & Snacks,500 g,80
+94,Dates,Dry Fruits & Snacks,250 g,90
+95,Walnut kernels,Dry Fruits & Snacks,250 g,300
+96,Dried coconut (copra),Dry Fruits & Snacks,250 g,100
+97,Bread (bakery plain),Others,400 g,40
+98,Tea dust (loose),Others,250 g,80
+99,Coffee powder (loose),Others,250 g,150
+100,Vermicelli (loose),Others,500 g,45
