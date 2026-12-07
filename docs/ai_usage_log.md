@@ -108,15 +108,15 @@ These were judgement calls by the AI; the team should confirm or change them.
 
 > **This log deliberately does not guess.** It records only what is known: the session above. If any member used an AI tool earlier — for the code in `greencart/`, `main.py`, `app.py`, the tests, the CSV data, the original pseudocode or README text, brainstorming, debugging — **that member must add an entry** using the template in §5, or state "no AI used". Leaving a gap here and submitting the log as complete would be inaccurate.
 
-| Area | Member | AI used? (yes / no) | Entry ID |
+| Area | Member | AI used? (yes / no) | 
 | :-- | :-- | :-- | :-- |
-| `greencart/` engine and `main.py` | | | |
-| `app.py` (web planner) | | | |
-| `tests/` | | | |
-| `data/*.csv` scenarios | | | |
-| Original `docs/pseudocode.md` | | | |
-| Slides / Presentation | | | |
-| Other | | | |
+| `greencart/` engine and `main.py` |Sreeram Seenikkannan | 
+| `app.py` (web planner) |Sreeram Seenikkannan | 
+| `tests/` |Thomas John |
+| `data/*.csv` scenarios |Varun Nagaram | 
+| Original `docs/pseudocode.md` |Sreeram Seenikkannan |
+| Slides / Presentation |Athish K Olety | 
+| Other |Raghav Khandelwal | 
 
 ## 5. Entry Template
 
