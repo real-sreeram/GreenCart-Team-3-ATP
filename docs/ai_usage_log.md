@@ -19,8 +19,8 @@ This log records **every use of an AI tool** in the GreenCart project: what was 
 
 | ID | Date | Tool | Member | Purpose | Status |
 | :-: | :-- | :-- | :-- | :-- | :-- |
-| **AI-001** | 2026-12-02 | Claude (Anthropic) | *[name of the member who ran the session — add]* | Project documentation, analysis notebooks, benchmark | Drafted by AI · **human review pending** (§6) |
-| AI-002 | | | | *(add further entries here)* | |
+| **AI-001** | 2026-12-02 | Claude (Anthropic) | *Thomas John* | Project documentation, analysis notebooks, benchmark | Drafted by AI · **human review pending** (§6) |
+
 
 ## 3. Entry AI-001 — Documentation, notebooks and analysis suite
 
