@@ -87,10 +87,12 @@ def run_optimization(case_key: str, days: int, budget: int, csv_text: str | None
             os.unlink(tmp_path)
 
     candidates = build_candidates(items, days)
+    all_candidates_cost = sum(c.order_cost for c in candidates)
+
     if not candidates:
         return {
             "item_count": len(items),
-            "candidate_count": 0,
+            "all_candidates_cost": 0,
             "days": days,
             "budget": budget,
             "dp": None,
@@ -151,19 +153,19 @@ def run_optimization(case_key: str, days: int, budget: int, csv_text: str | None
     elif dp_plan.total_value == 0:
         insight = {
             "type": "warn",
-            "tag": "EDGE CASE — BUDGET TOO TIGHT",
-            "detail": f"No supplier pack fits inside ₹{budget:,}. Both plans safely defer all items.",
+            "tag": "EDGE CASE: BUDGET TOO TIGHT",
+            "detail": f"No supplier pack fits inside ₹{budget:,}. Both plans defer all items.",
         }
     else:
         insight = {
             "type": "info",
-            "tag": f"TIE — {dp_plan.total_value:,} PTS",
+            "tag": f"TIE: {dp_plan.total_value:,} PTS",
             "detail": f"Optimal Plan (Knapsack DP) and Simple Plan (Greedy) chose the same restock list for this {days}-day cycle and ₹{budget:,} cap.",
         }
 
     return {
         "item_count": len(items),
-        "candidate_count": len(candidates),
+        "all_candidates_cost": all_candidates_cost,
         "days": days,
         "budget": budget,
         "dp": serialize_plan(dp_plan, dp_ms),
@@ -197,12 +199,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
   body { font-family: var(--sans); background: var(--bg); color: var(--ink); margin: 0; -webkit-font-smoothing: antialiased; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 24px 44px; }
 
-  /* Header */
   header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
   .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
   h1 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
 
-  /* Clean Segmented Nav + Upload Pill */
   .nav-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .seg-nav { display: inline-flex; background: var(--surface-muted); padding: 4px; border-radius: 999px; border: 1px solid var(--line); gap: 2px; }
   .tab { font-family: var(--sans); font-size: 12.5px; font-weight: 500; padding: 7px 14px; background: transparent; color: var(--muted); border: none; border-radius: 999px; cursor: pointer; transition: all 0.15s ease; }
@@ -211,35 +211,32 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .upload-btn { font-family: var(--sans); font-size: 12.5px; font-weight: 600; padding: 8px 15px; background: var(--ink); color: #fff; border: none; border-radius: 999px; cursor: pointer; transition: opacity 0.15s ease; }
   .upload-btn:hover { opacity: 0.85; }
 
-  /* Controls Strip */
   .controls { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; display: grid; grid-template-columns: 1fr 1.5fr auto; gap: 22px; align-items: center; margin-bottom: 14px; }
   @media (max-width: 800px) { .controls { grid-template-columns: 1fr; } }
   .ctrl-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
   .ctrl-head span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .ctrl-head strong { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
   .ctrl-row { display: flex; align-items: center; gap: 10px; }
+  .ctrl-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
   input[type="range"] { flex: 1; accent-color: var(--ink); cursor: pointer; height: 4px; }
   input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; width: 88px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; background: var(--bg); color: var(--ink); outline: none; }
   input[type="number"]:focus { border-color: var(--ink); background: var(--surface); }
-  .meta-box { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .meta-box { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); line-height: 1.5; max-width: 240px; }
   .meta-box strong { color: var(--ink); }
-  .custom-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 11px; margin-top: 4px; }
+  .custom-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 11px; margin-top: 5px; }
   .custom-pill button { border: none; background: none; color: #fff; cursor: pointer; padding: 0; font-size: 13px; }
 
-  /* Verdict Strip */
   .verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.45; }
   .v-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: #fff; white-space: nowrap; }
   .verdict.win .v-tag { background: var(--accent); }
   .verdict.warn .v-tag { background: #b45309; }
 
-  /* Comparison Grid with Fixed Minimal Sign */
   .grid { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); gap: 10px; align-items: stretch; margin-bottom: 16px; }
   .cmp-col { display: flex; align-items: flex-start; justify-content: center; padding-top: 96px; }
   .cmp-sign { font-family: var(--mono); font-size: 26px; font-weight: 600; color: var(--subtle); line-height: 1; user-select: none; }
   .cmp-sign.win { color: var(--accent); }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .cmp-col { padding: 4px 0; align-items: center; } }
 
-  /* Cards */
   .card, .shelf-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
   .card h2 { margin: 0 0 3px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
@@ -249,14 +246,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .export-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; transition: all 0.15s ease; }
   .export-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-  /* KPI Row */
   .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
   .metrics div { background: var(--bg); padding: 10px 12px; border-radius: 10px; }
   .metrics span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 3px; }
   .metrics strong { font-family: var(--mono); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .metrics small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 2px; }
 
-  /* Visual Knapsack Bar */
   .knapsack-wrap { margin-bottom: 16px; }
   .knapsack-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; }
   .knapsack-track { display: flex; height: 30px; width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
@@ -264,7 +259,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .k-seg:last-child { border-right: none; }
   .k-unused { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; padding: 0 8px; background: repeating-linear-gradient(-45deg, #f5f5f4, #f5f5f4 5px, #e7e5e4 5px, #e7e5e4 10px); }
 
-  /* Tables */
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); }
   tbody tr:last-child td { border-bottom: none; }
@@ -279,7 +273,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .shelf-card h3 { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
   .shelf-sub { margin: 0; font-size: 12px; color: var(--muted); }
 
-  /* Badges & Tiers */
   .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; display: inline-block; }
   .b-dp { background: var(--ink); color: #fff; }
   .b-gr { background: var(--surface-muted); color: var(--ink); }
@@ -331,6 +324,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <input type="range" id="budgetRange" min="0" max="20000" step="50" value="1000">
         <input type="number" id="budgetNum" min="0" max="100000" step="50" value="1000">
       </div>
+      <div id="budgetContext" class="ctrl-sub">All eligible packs cost: —</div>
     </div>
     <div class="meta-box">
       <div id="metaCounts">Loading...</div>
@@ -408,7 +402,7 @@ function syncInputs() {
   document.getElementById("budgetVal").textContent = `₹${fmt(state.budget)}`;
 
   document.querySelectorAll(".tab").forEach((btn) => {
-    btn.classList.toggle("active", !state.csvText && btn.dataset.case === state.caseKey);
+    btn.classList.toggle("active", btn.dataset.case === state.caseKey);
   });
 
   document.getElementById("customBadge").innerHTML = state.csvName
@@ -487,7 +481,7 @@ function renderCard(plan, title, subtitle, budget, colorMap, showExport = false)
     : `<p class="empty">No supplier packs fit inside this budget cap. All items deferred.</p>`;
 
   const exportBtn = showExport && plan.selected.length
-    ? `<button type="button" class="export-btn" onclick="downloadOrderCsv()">Download CSV ↓</button>`
+    ? `<button type="button" class="export-btn" onclick="downloadOrderCsv()">Download CSV</button>`
     : "";
 
   return `
@@ -523,8 +517,13 @@ function render(data) {
     return;
   }
 
+  const dpOrdered = data.dp ? data.dp.selected.length : 0;
   document.getElementById("metaCounts").innerHTML =
-    `<strong>${data.item_count}</strong> store items · <strong>${data.candidate_count}</strong> running low`;
+    `<strong>${data.item_count}</strong> catalog items · <strong>${dpOrdered}</strong> ordered (DP)`;
+
+  const allCost = data.all_candidates_cost || 0;
+  document.getElementById("budgetContext").textContent =
+    `All eligible packs cost: ₹${fmt(allCost)} · Cycle: ${data.days}d`;
 
   verdict.className = `verdict ${data.insight.type}`;
   verdict.innerHTML = `<span class="v-tag">${data.insight.tag}</span><span>${data.insight.detail}</span>`;
@@ -566,7 +565,7 @@ function render(data) {
   shelfWrap.innerHTML = `
     <div class="shelf-card">
       <div class="shelf-head">
-        <h3>Restock Queue — Low-Stock Items (${data.shelf.length} competing for budget)</h3>
+        <h3>Restock Queue (${data.shelf.length} items)</h3>
         <p class="shelf-sub">Priority Score (pts) = Expected lost sales × Essential weight</p>
       </div>
       <table>
@@ -584,9 +583,6 @@ document.querySelectorAll(".tab").forEach((btn) => {
     state.caseKey = k;
     state.days = PRESET_DEFAULTS[k].days;
     state.budget = PRESET_DEFAULTS[k].budget;
-    state.csvText = null;
-    state.csvName = null;
-    document.getElementById("csvFile").value = "";
     document.getElementById("budgetRange").max = PRESET_DEFAULTS[k].maxBudget;
     syncInputs();
     fetchPlan();
