@@ -3,20 +3,29 @@ from greencart.models import Item, RestockCandidate, RestockPlan
 
 
 def build_candidates(items: list[Item], interval_days: int) -> list[RestockCandidate]:
-    """Compute shortfall, supplier order cost, and stockout-risk value for each item."""
+    """
+    Step 1: Filter the store catalog down to items that will run short
+    before the next supplier delivery, and calculate their restock cost & priority.
+    """
     if interval_days <= 0:
         return []
 
     candidates: list[RestockCandidate] = []
     for item in items:
+        # How many units we expect to sell before the next delivery truck arrives
         projected_demand = math.ceil(item.daily_sales_rate * interval_days)
         shortfall = max(0, projected_demand - item.current_stock)
+
+        # Skip items that already have enough stock on the shelf
         if shortfall == 0:
             continue
 
+        # Suppliers only sell in whole packs, so round up to the nearest pack
         packs_needed = math.ceil(shortfall / item.pack_size)
         order_cost = packs_needed * item.pack_cost
-        value = round(shortfall * item.unit_price * item.essential_weight)
+
+        # Priority score = lost revenue at risk * how essential the item is
+        priority_score = round(shortfall * item.unit_price * item.essential_weight)
 
         candidates.append(
             RestockCandidate(
@@ -25,46 +34,61 @@ def build_candidates(items: list[Item], interval_days: int) -> list[RestockCandi
                 shortfall=shortfall,
                 packs_needed=packs_needed,
                 order_cost=order_cost,
-                value=value,
+                value=priority_score,
             )
         )
     return candidates
 
 
 def solve_dp(candidates: list[RestockCandidate], budget_cap: int) -> RestockPlan:
-    """Primary algorithm: Exact 0/1 Knapsack Dynamic Programming. Time: O(N * B)."""
+    """
+    Primary Algorithm: Exact 0/1 Knapsack Dynamic Programming with GCD Scaling.
+    Guarantees the highest possible priority score within the budget cap.
+    """
     n = len(candidates)
     safe_cap = max(0, budget_cap)
     if n == 0 or safe_cap == 0:
         return RestockPlan("0/1 Knapsack DP", [], 0, 0, safe_cap, safe_cap)
 
-    dp = [[0] * (safe_cap + 1) for _ in range(n + 1)]
+    # Smart Optimization (GCD Scaling):
+    # If every pack costs a multiple of ₹100, we don't need to check ₹1, ₹2, ₹3...
+    # Shrinking the table by the GCD gives the exact same answer much faster.
+    positive_costs = [c.order_cost for c in candidates if c.order_cost > 0]
+    step = math.gcd(*positive_costs) if positive_costs else 1
+    scaled_cap = safe_cap // step
+
+    # best_table[i][b] = max priority score using the first `i` items and budget `b * step`
+    best_table = [[0] * (scaled_cap + 1) for _ in range(n + 1)]
 
     for i in range(1, n + 1):
-        cost = candidates[i - 1].order_cost
-        val = candidates[i - 1].value
-        prev_row = dp[i - 1]
-        curr_row = dp[i]
-        for b in range(safe_cap + 1):
-            best = prev_row[b]
-            if cost <= b:
-                take = prev_row[b - cost] + val
-                if take > best:
-                    best = take
-            curr_row[b] = best
+        item_cost = candidates[i - 1].order_cost // step
+        item_value = candidates[i - 1].value
 
-    # Backtrack to recover selected items
+        for b in range(scaled_cap + 1):
+            # Option 1: Skip this item (keep the best score from previous items)
+            skip_value = best_table[i - 1][b]
+
+            # Option 2: Take this item (if it fits in the current budget `b`)
+            if item_cost <= b:
+                take_value = best_table[i - 1][b - item_cost] + item_value
+                best_table[i][b] = max(skip_value, take_value)
+            else:
+                best_table[i][b] = skip_value
+
+    # Backtrack from the bottom-right corner to see which items were actually chosen
     selected: list[RestockCandidate] = []
-    b = safe_cap
+    remaining_b = scaled_cap
     for i in range(n, 0, -1):
-        if dp[i][b] != dp[i - 1][b]:
-            cand = candidates[i - 1]
-            selected.append(cand)
-            b -= cand.order_cost
+        # If the score changed compared to the row above, we must have picked item `i`
+        if best_table[i][remaining_b] != best_table[i - 1][remaining_b]:
+            chosen = candidates[i - 1]
+            selected.append(chosen)
+            remaining_b -= chosen.order_cost // step
+
     selected.reverse()
 
     total_cost = sum(c.order_cost for c in selected)
-    total_value = dp[n][safe_cap]
+    total_value = best_table[n][scaled_cap]
     return RestockPlan(
         algorithm="0/1 Knapsack DP",
         selected=selected,
@@ -76,19 +100,25 @@ def solve_dp(candidates: list[RestockCandidate], budget_cap: int) -> RestockPlan
 
 
 def solve_greedy(candidates: list[RestockCandidate], budget_cap: int) -> RestockPlan:
-    """Baseline algorithm: Greedy by value-to-cost ratio. Time: O(N log N)."""
+    """
+    Baseline Algorithm: Greedy by Value-to-Cost Ratio. Time: O(N log N).
+    Fast and intuitive, but can leave awkward unused cash that buys nothing.
+    """
     safe_cap = max(0, budget_cap)
     if not candidates or safe_cap == 0:
         return RestockPlan("Greedy (Value/Cost Ratio)", [], 0, 0, safe_cap, safe_cap)
 
-    ordered = sorted(
-        candidates,
-        key=lambda c: (-(c.value / c.order_cost), -c.value, c.order_cost),
-    )
+    # Rank items by "bang for the buck" (priority points per rupee spent)
+    def bang_for_buck(cand: RestockCandidate) -> tuple[float, int, int]:
+        ratio = cand.value / cand.order_cost if cand.order_cost > 0 else float("inf")
+        return (-ratio, -cand.value, cand.order_cost)
 
+    ranked_items = sorted(candidates, key=bang_for_buck)
+
+    # Walk down the ranked list and grab whatever still fits in the remaining budget
     selected: list[RestockCandidate] = []
     remaining = safe_cap
-    for cand in ordered:
+    for cand in ranked_items:
         if cand.order_cost <= remaining:
             selected.append(cand)
             remaining -= cand.order_cost

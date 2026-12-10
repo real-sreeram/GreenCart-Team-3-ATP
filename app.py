@@ -33,16 +33,6 @@ PRESETS = {
 }
 
 
-def priority_tier(weight: float | None) -> str:
-    if weight is None:
-        return "Standard"
-    if weight >= 1.4:
-        return "Essential"
-    if weight >= 0.95:
-        return "Standard"
-    return "Discretionary"
-
-
 def serialize_plan(plan, runtime_ms: float) -> dict:
     ranked = sorted(plan.selected, key=lambda c: c.value, reverse=True)
     return {
@@ -101,7 +91,7 @@ def run_optimization(case_key: str, days: int, budget: int, csv_text: str | None
             "insight": {
                 "type": "info",
                 "tag": "NO RESTOCK NEEDED",
-                "detail": f"All {len(items)} items have enough stock to last the {days}-day delivery cycle.",
+                "detail": f"All {len(items)} items have enough stock to cover the {days}-day delivery cycle.",
             },
         }
 
@@ -118,17 +108,12 @@ def run_optimization(case_key: str, days: int, budget: int, csv_text: str | None
 
     shelf = []
     for c in candidates:
-        stock = getattr(c.item, "current_stock", None)
         rate = getattr(c.item, "daily_sales_rate", None)
-        weight = getattr(c.item, "essential_weight", None)
-        days_left = round(stock / rate, 1) if (stock is not None and rate and rate > 0) else None
         shelf.append(
             {
                 "id": c.item.item_id,
                 "name": c.item.name,
-                "tier": priority_tier(weight),
                 "rate": rate,
-                "days_left": days_left,
                 "packs": c.packs_needed,
                 "cost": c.order_cost,
                 "value": c.value,
@@ -180,7 +165,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GreenCart — Store Restocking Planner</title>
+<title>GreenCart - Store Restocking Planner</title>
 <style>
   :root {
     --bg: #f8f7f5;
@@ -219,7 +204,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .ctrl-row { display: flex; align-items: center; gap: 10px; }
   .ctrl-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
   input[type="range"] { flex: 1; accent-color: var(--ink); cursor: pointer; height: 4px; }
-  input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; width: 88px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; background: var(--bg); color: var(--ink); outline: none; }
+  input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; width: 92px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; background: var(--bg); color: var(--ink); outline: none; }
   input[type="number"]:focus { border-color: var(--ink); background: var(--surface); }
   .meta-box { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); line-height: 1.5; max-width: 240px; }
   .meta-box strong { color: var(--ink); }
@@ -255,7 +240,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .knapsack-wrap { margin-bottom: 16px; }
   .knapsack-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; }
   .knapsack-track { display: flex; height: 30px; width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
-  .k-seg { display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--mono); font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; border-right: 1px solid rgba(255,255,255,0.3); transition: width 0.2s ease; }
+  .k-seg { display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--mono); font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; border-right: 1px solid rgba(255,255,255,0.3); transition: width 0.2s ease; }
   .k-seg:last-child { border-right: none; }
   .k-unused { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; padding: 0 8px; background: repeating-linear-gradient(-45deg, #f5f5f4, #f5f5f4 5px, #e7e5e4 5px, #e7e5e4 10px); }
 
@@ -277,11 +262,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .b-dp { background: var(--ink); color: #fff; }
   .b-gr { background: var(--surface-muted); color: var(--ink); }
   .b-defer { color: var(--subtle); border: 1px solid var(--line); }
-  .tier { font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-block; }
-  .t-ess { background: #ffedd5; color: #9a3412; }
-  .t-std { background: var(--surface-muted); color: var(--muted); }
-  .t-dis { background: transparent; color: var(--subtle); border: 1px solid var(--line); }
-  .urgent { color: var(--accent); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -324,7 +304,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <input type="range" id="budgetRange" min="0" max="20000" step="50" value="1000">
         <input type="number" id="budgetNum" min="0" max="100000" step="50" value="1000">
       </div>
-      <div id="budgetContext" class="ctrl-sub">All eligible packs cost: —</div>
+      <div id="budgetContext" class="ctrl-sub">All eligible packs cost: -</div>
     </div>
     <div class="meta-box">
       <div id="metaCounts">Loading...</div>
@@ -350,6 +330,7 @@ const PALETTE = ["#18181b", "#c2410c", "#1d4ed8", "#0f766e", "#a16207", "#6d28d9
 let state = { caseKey: "peak", days: 3, budget: 1000, csvText: null, csvName: null };
 let lastData = null;
 let timer = null;
+let requestSeq = 0;
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 
 function colorForId(id, colorMap) {
@@ -357,11 +338,6 @@ function colorForId(id, colorMap) {
     colorMap[id] = PALETTE[Object.keys(colorMap).length % PALETTE.length];
   }
   return colorMap[id];
-}
-
-function tierBadge(tier) {
-  const cls = tier === "Essential" ? "t-ess" : (tier === "Discretionary" ? "t-dis" : "t-std");
-  return `<span class="tier ${cls}">${tier}</span>`;
 }
 
 function downloadOrderCsv() {
@@ -378,12 +354,16 @@ function downloadOrderCsv() {
   ]);
   rows.push(["", "", "TOTAL", "", plan.total_cost, plan.total_value]);
 
+  const sourceTag = state.csvName
+    ? state.csvName.replace(/\.csv$/i, "").replace(/[^a-z0-9_-]+/gi, "_")
+    : state.caseKey;
+
   const csvContent = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `greencart_order_${state.caseKey}_${state.budget}.csv`;
+  a.download = `greencart_order_${sourceTag}_${state.budget}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -411,6 +391,7 @@ function syncInputs() {
 }
 
 function clearCsv() {
+  lastData = null;
   state.csvText = null;
   state.csvName = null;
   document.getElementById("csvFile").value = "";
@@ -424,6 +405,7 @@ function scheduleFetch() {
 }
 
 async function fetchPlan() {
+  const seq = ++requestSeq;
   try {
     const res = await fetch("/api/plan", {
       method: "POST",
@@ -436,8 +418,10 @@ async function fetchPlan() {
       }),
     });
     const data = await res.json();
+    if (seq !== requestSeq) return;
     render(data);
   } catch (err) {
+    if (seq !== requestSeq) return;
     const v = document.getElementById("verdict");
     v.className = "verdict warn";
     v.innerHTML = `<span class="v-tag">CONNECTION ERROR</span><span>Make sure <code>python app.py</code> is running.</span>`;
@@ -454,12 +438,12 @@ function renderKnapsackBar(plan, budget, colorMap) {
     const col = colorForId(c.id, colorMap);
     const shortName = c.name.split(" ").slice(0, 2).join(" ");
     const label = w >= 18 ? `${shortName} · ₹${fmt(c.cost)}` : (w >= 9 ? `₹${fmt(c.cost)}` : "");
-    return `<div class="k-seg" style="width:${w}%;background:${col}" title="${c.name} — ₹${fmt(c.cost)} (${Math.round(w)}%)">${label}</div>`;
+    return `<div class="k-seg" style="width:${w}%;background:${col}" title="${c.name} - ₹${fmt(c.cost)} (${Math.round(w)}%)">${label}</div>`;
   }).join("");
 
   const unusedPct = Math.max(0, 100 - (plan.total_cost / budget) * 100);
   if (unusedPct > 0.5) {
-    const uLabel = unusedPct >= 16 ? `Unused ₹${fmt(plan.unused_budget)}` : "";
+    const uLabel = unusedPct >= 14 ? `Unused ₹${fmt(plan.unused_budget)}` : "";
     segments += `<div class="k-unused" style="width:${unusedPct}%" title="Unused Budget: ₹${fmt(plan.unused_budget)}">${uLabel}</div>`;
   }
 
@@ -546,14 +530,10 @@ function render(data) {
     renderCard(data.greedy, "Simple Plan (Greedy)", "Picks highest score-per-rupee packs one by one.", data.budget, colorMap, false);
 
   const shelfRows = data.shelf.map((s) => {
-    const daysText = s.days_left !== null ? `${s.days_left}d` : "—";
-    const daysCls = (s.days_left !== null && s.days_left <= 1) ? "num urgent" : "num";
     return `
       <tr>
         <td><span class="dot" style="background:${colorForId(s.id, colorMap)}"></span>${s.name}<span class="sku">${s.id}</span></td>
-        <td>${tierBadge(s.tier)}</td>
-        <td class="${daysCls}">${daysText}</td>
-        <td class="num">${s.rate !== null ? s.rate + "/day" : "—"}</td>
+        <td class="num">${s.rate !== null ? s.rate + "/day" : "-"}</td>
         <td class="num">${s.packs}</td>
         <td class="num">₹${fmt(s.cost)}</td>
         <td class="num"><strong>${fmt(s.value)} pts</strong></td>
@@ -570,7 +550,7 @@ function render(data) {
       </div>
       <table>
         <thead>
-          <tr><th>Item</th><th>Tier</th><th class="num">Days Left</th><th class="num">Sales Rate</th><th class="num">Packs</th><th class="num">Cost</th><th class="num">Priority Score</th><th>Optimal</th><th>Simple</th></tr>
+          <tr><th>Item</th><th class="num">Sales Rate</th><th class="num">Packs</th><th class="num">Cost</th><th class="num">Priority Score</th><th>Optimal</th><th>Simple</th></tr>
         </thead>
         <tbody>${shelfRows}</tbody>
       </table>
@@ -610,8 +590,10 @@ document.getElementById("csvFile").addEventListener("change", (e) => {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    state.csvText = reader.result;
+    lastData = null;
+    state.csvText = String(reader.result || "");
     state.csvName = file.name;
+    e.target.value = "";
     syncInputs();
     fetchPlan();
   };
